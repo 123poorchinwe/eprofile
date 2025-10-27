@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目作品 | 数据可视化专家</title>
+    <meta name="description" content="查看我的数据可视化项目作品集，包括土壤调查、房价分析、充电桩监控等专业项目展示。">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-blue': '#1e3a8a',
+                        'vibrant-orange': '#f97316',
+                        'neutral-gray': '#64748b',
+                        'light-bg': '#f8fafc'
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .project-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .project-card:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(30, 58, 138, 0.2);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #f97316;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+        }
+        
+        .project-detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal-content {
+            position: relative;
+            background: white;
+            margin: 2% auto;
+            padding: 2rem;
+            width: 90%;
+            max-width: 900px;
+            border-radius: 12px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+        
+        .close-modal:hover {
+            color: #1e3a8a;
+        }
+        
+        .tech-tag {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(249, 115, 22, 0.1));
+            border: 1px solid rgba(30, 58, 138, 0.2);
+            color: #1e3a8a;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="bg-light-bg text-gray-800 font-body">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-display font-bold gradient-text">
+                        DataViz
+                    </a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">首页</a>
+                        <a href="projects.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium active">项目</a>
+                        <a href="about.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">关于</a>
+                        <a href="contact.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">联系</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-16 bg-gradient-to-br from-deep-blue/5 to-vibrant-orange/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center animate-on-scroll">
+                <h1 class="text-4xl md:text-6xl font-display font-bold gradient-text mb-6">
+                    项目作品集
+                </h1>
+                <p class="text-xl text-neutral-gray max-w-3xl mx-auto">
+                    探索我的数据可视化项目，从地理信息系统到商业智能面板，每个项目都体现了对数据的深度理解和创新应用。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="animate-on-scroll">
+                <div class="flex flex-wrap justify-center gap-4 mb-8">
+                    <button class="filter-btn active px-6 py-3 rounded-full bg-white text-deep-blue font-semibold shadow-md border" data-filter="all">
+                        全部项目
+                    </button>
+                    <button class="filter-btn px-6 py-3 rounded-full bg-white text-deep-blue font-semibold shadow-md border" data-filter="gis">
+                        地理可视化
+                    </button>
+                    <button class="filter-btn px-6 py-3 rounded-full bg-white text-deep-blue font-semibold shadow-md border" data-filter="dashboard">
+                        数据面板
+                    </button>
+                    <button class="filter-btn px-6 py-3 rounded-full bg-white text-deep-blue font-semibold shadow-md border" data-filter="monitoring">
+                        实时监控
+                    </button>
+                    <button class="filter-btn px-6 py-3 rounded-full bg-white text-deep-blue font-semibold shadow-md border" data-filter="python">
+                        Python项目
+                    </button>
+                </div>
+                
+                <div class="text-center mb-8">
+                    <input type="text" id="project-search" placeholder="搜索项目..." 
+                           class="px-6 py-3 rounded-full border border-gray-300 focus:border-vibrant-orange focus:outline-none w-full max-w-md">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Grid -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
+                
+                <!-- Project 1: Soil Survey -->
+                <div class="project-card bg-white rounded-xl shadow-lg overflow-hidden animate-on-scroll" 
+                     data-categories="gis,dashboard,python" data-project="soil-survey">
+                    <div class="aspect-video bg-gray-200">
+                        <img src="resources/project-soil.jpg" alt="土壤调查数据可视化" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-display font-semibold text-deep-blue mb-3">
+                            土壤调查数据可视化平台
+                        </h3>
+                        <p class="text-neutral-gray mb-4">
+                            基于地理信息系统的大数据可视化平台，整合多源土壤数据，提供交互式地图展示和多维度分析功能。支持土壤类型分布、理化性质分析、空间插值预测等核心功能。
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">Leaflet</span>
+                            <span class="tech-tag">ECharts</span>
+                            <span class="tech-tag">PostgreSQL</span>
+                            <span class="tech-tag">GeoPandas</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-neutral-gray">2024年3月</span>
+                            <button class="text-vibrant-orange hover:text-orange-600 font-semibold" onclick="openProjectModal('soil-survey')">
+                                查看详情 →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2: House Price -->
+                <div class="project-card bg-white rounded-xl shadow-lg overflow-hidden animate-on-scroll" 
+                     data-categories="dashboard,python" data-project="house-price">
+                    <div class="aspect-video bg-gray-200">
+                        <img src="resources/project-house.jpg" alt="房价数据分析面板" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-display font-semibold text-deep-blue mb-3">
+                            房价数据分析面板
+                        </h3>
+                        <p class="text-neutral-gray mb-4">
+                            多维度房价数据分析系统，集成实时数据更新、趋势预测、区域对比等核心功能。通过机器学习算法预测房价走势，为投资决策提供数据支持。
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="tech-tag">Vue3</span>
+                            <span class="tech-tag">ECharts</span>
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">Pandas</span>
+                            <span class="tech-tag">Scikit-learn</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-neutral-gray">2024年2月</span>
+                            <button class="text-vibrant-orange hover:text-orange-600 font-semibold" onclick="openProjectModal('house-price')">
+                                查看详情 →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3: EV Charger -->
+                <div class="project-card bg-white rounded-xl shadow-lg overflow-hidden animate-on-scroll" 
+                     data-categories="monitoring,dashboard" data-project="ev-charger">
+                    <div class="aspect-video bg-gray-200">
+                        <img src="resources/project-charger.jpg" alt="共享充电桩数据监控系统" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-display font-semibold text-deep-blue mb-3">
+                            共享充电桩数据监控系统
+                        </h3>
+                        <p class="text-neutral-gray mb-4">
+                            实时监控充电桩使用状态，分析充电行为模式，预测设备维护需求。集成IoT传感器数据，提供智能调度和故障预警功能。
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="tech-tag">React</span>
+                            <span class="tech-tag">WebSocket</span>
+                            <span class="tech-tag">Node.js</span>
+                            <span class="tech-tag">MongoDB</span>
+                            <span class="tech-tag">IoT</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-neutral-gray">2024年1月</span>
+                            <button class="text-vibrant-orange hover:text-orange-600 font-semibold" onclick="openProjectModal('ev-charger')">
+                                查看详情 →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4: DDE Dashboard -->
+                <div class="project-card bg-white rounded-xl shadow-lg overflow-hidden animate-on-scroll" 
+                     data-categories="dashboard,python" data-project="dde-dashboard">
+                    <div class="aspect-video bg-gray-200">
+                        <img src="resources/project-dde.jpg" alt="DDE企业数据面板" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-display font-semibold text-deep-blue mb-3">
+                            DDE企业数据面板
+                        </h3>
+                        <p class="text-neutral-gray mb-4">
+                            企业级数据可视化解决方案，集成多源数据，提供实时业务监控、绩效分析和决策支持。支持自定义报表和权限管理。
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="tech-tag">Vue3</span>
+                            <span class="tech-tag">TypeScript</span>
+                            <span class="tech-tag">ECharts</span>
+                            <span class="tech-tag">SQL</span>
+                            <span class="tech-tag">Docker</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-neutral-gray">2023年12月</span>
+                            <button class="text-vibrant-orange hover:text-orange-600 font-semibold" onclick="openProjectModal('dde-dashboard')">
+                                查看详情 →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 5: Python Assignments -->
+                <div class="project-card bg-white rounded-xl shadow-lg overflow-hidden animate-on-scroll" 
+                     data-categories="python,dashboard" data-project="python-assignments">
+                    <div class="aspect-video bg-gray-200">
+                        <img src="resources/project-python.jpg" alt="Python数据可视化作业集" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-display font-semibold text-deep-blue mb-3">
+                            Python数据可视化作业集
+                        </h3>
+                        <p class="text-neutral-gray mb-4">
+                            本科学习期间完成的Python数据可视化作业集合，包括matplotlib、seaborn、plotly等库的应用，涵盖统计分析、机器学习可视化等内容。
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">Matplotlib</span>
+                            <span class="tech-tag">Seaborn</span>
+                            <span class="tech-tag">Plotly</span>
+                            <span class="tech-tag">Jupyter</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-neutral-gray">2022-2024</span>
+                            <button class="text-vibrant-orange hover:text-orange-600 font-semibold" onclick="openProjectModal('python-assignments')">
+                                查看详情 →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional projects would go here -->
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Detail Modal -->
+    <div id="project-modal" class="project-detail-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeProjectModal()">&times;</span>
+            <div id="modal-content">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-deep-blue text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-white/80">
+                    © 2025 数据可视化专家作品集. 用数据创造美好未来.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize filters and search
+            initializeFilters();
+            initializeSearch();
+            setupScrollAnimations();
+        });
+        
+        function initializeFilters() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const projectCards = document.querySelectorAll('.project-card');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const filter = button.getAttribute('data-filter');
+                    
+                    // Update active button
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    // Filter projects
+                    projectCards.forEach(card => {
+                        const categories = card.getAttribute('data-categories').split(',');
+                        
+                        if (filter === 'all' || categories.includes(filter)) {
+                            card.style.display = 'block';
+                            anime({
+                                targets: card,
+                                opacity: [0, 1],
+                                scale: [0.8, 1],
+                                duration: 300,
+                                delay: Math.random() * 200
+                            });
+                        } else {
+                            anime({
+                                targets: card,
+                                opacity: 0,
+                                scale: 0.8,
+                                duration: 200,
+                                complete: () => {
+                                    card.style.display = 'none';
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        }
+        
+        function initializeSearch() {
+            const searchInput = document.getElementById('project-search');
+            const projectCards = document.querySelectorAll('.project-card');
+            
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                
+                projectCards.forEach(card => {
+                    const title = card.querySelector('h3').textContent.toLowerCase();
+                    const description = card.querySelector('p').textContent.toLowerCase();
+                    
+                    if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        function openProjectModal(projectId) {
+            const modal = document.getElementById('project-modal');
+            const modalContent = document.getElementById('modal-content');
+            
+            // Project details data
+            const projectDetails = {
+                'soil-survey': {
+                    title: '土壤调查数据可视化平台',
+                    image: 'resources/project-soil.jpg',
+                    description: '这是一个基于地理信息系统的专业土壤数据可视化平台，整合了第三次土壤普查的完整数据集，为农业、环保、土地规划等部门提供科学决策支持。',
+                    features: [
+                        '交互式地图展示土壤类型分布',
+                        '多维度土壤属性数据筛选分析',
+                        '空间插值预测和热力图展示',
+                        '土壤质量评价和等级划分',
+                        '数据导出和报告生成功能',
+                        '用户权限管理和数据安全'
+                    ],
+                    technologies: ['Python', 'Leaflet', 'ECharts', 'PostgreSQL', 'GeoPandas', 'Scikit-learn', 'FastAPI'],
+                    outcomes: '成功整合了超过10万条土壤调查数据，为3个地级市的农业规划提供了科学依据，获得了用户的一致好评。',
+                    challenges: '数据量大、类型复杂，需要处理空间数据的存储和高效查询，同时保证前端地图的流畅交互体验。'
+                },
+                'house-price': {
+                    title: '房价数据分析面板',
+                    image: 'resources/project-house.jpg',
+                    description: '专业的房价数据分析系统，通过机器学习算法对历史房价数据进行建模分析，提供准确的价格预测和市场趋势分析。',
+                    features: [
+                        '多维度房价数据展示和对比',
+                        '基于机器学习的房价预测模型',
+                        '区域房价热力图和时间序列分析',
+                        '房源信息智能筛选和推荐',
+                        '市场趋势报告自动生成',
+                        '移动端适配和响应式设计'
+                    ],
+                    technologies: ['Vue3', 'ECharts', 'Python', 'Pandas', 'Scikit-learn', 'TensorFlow', 'MySQL'],
+                    outcomes: '预测准确率达到85%以上，为超过1000名用户提供了购房决策支持，获得了房地产行业的专业认可。',
+                    challenges: '需要处理海量的历史房价数据，建立准确的预测模型，同时保证系统的实时性和稳定性。'
+                },
+                'ev-charger': {
+                    title: '共享充电桩数据监控系统',
+                    image: 'resources/project-charger.jpg',
+                    description: '智能化的充电桩监控和管理系统，通过IoT技术实时采集充电桩数据，提供设备状态监控、使用分析和智能调度功能。',
+                    features: [
+                        '实时充电桩状态监控和地图展示',
+                        '充电行为模式分析和用户画像',
+                        '设备故障预警和维护提醒',
+                        '智能调度和负载均衡优化',
+                        '运营数据分析和报表生成',
+                        '用户APP和管理后台双端支持'
+                    ],
+                    technologies: ['React', 'WebSocket', 'Node.js', 'MongoDB', 'IoT', 'Docker', 'Redis'],
+                    outcomes: '管理了超过500个充电桩，为用户提供了98%以上的可用性保证，显著提升了充电体验和运营效率。',
+                    challenges: '需要处理高并发的实时数据流，保证系统的稳定性和响应速度，同时优化资源调度和用户体验。'
+                },
+                'dde-dashboard': {
+                    title: 'DDE企业数据面板',
+                    image: 'resources/project-dde.jpg',
+                    description: '企业级的数据可视化解决方案，为管理层提供实时的业务监控和决策支持，集成了多个业务系统的数据源。',
+                    features: [
+                        '多源数据集成和实时同步',
+                        '自定义仪表板和报表设计',
+                        '权限管理和数据安全控制',
+                        '移动端支持和离线查看',
+                        '数据钻取和多维度分析',
+                        '自动化报告生成和分发'
+                    ],
+                    technologies: ['Vue3', 'TypeScript', 'ECharts', 'SQL', 'Docker', 'Kubernetes', 'Apache Kafka'],
+                    outcomes: '成功部署在5家大型企业，管理了超过100个数据指标，显著提升了管理效率和决策质量。',
+                    challenges: '需要处理复杂的企业数据结构，保证数据的一致性和安全性，同时满足不同用户角色的需求。'
+                },
+                'python-assignments': {
+                    title: 'Python数据可视化作业集',
+                    image: 'resources/project-python.jpg',
+                    description: '本科学习期间完成的Python数据可视化作业集合，展示了从基础图表到高级可视化技术的学习历程。',
+                    features: [
+                        'Matplotlib基础图表绘制',
+                        'Seaborn统计可视化应用',
+                        'Plotly交互式图表开发',
+                        '地理数据可视化实践',
+                        '机器学习结果可视化',
+                        'Jupyter Notebook项目文档'
+                    ],
+                    technologies: ['Python', 'Matplotlib', 'Seaborn', 'Plotly', 'Pandas', 'NumPy', 'Jupyter'],
+                    outcomes: '完成了15个不同类型的数据可视化项目，获得了优秀的课程成绩，为后续的专业发展奠定了坚实基础。',
+                    challenges: '需要掌握多个可视化库的使用方法，理解不同图表类型的适用场景，培养数据敏感度和设计思维。'
+                }
+            };
+            
+            const project = projectDetails[projectId];
+            if (project) {
+                modalContent.innerHTML = `
+                    <div class="mb-6">
+                        <img src="${project.image}" alt="${project.title}" class="w-full h-64 object-cover rounded-lg">
+                    </div>
+                    <h2 class="text-3xl font-display font-bold gradient-text mb-4">${project.title}</h2>
+                    <p class="text-lg text-neutral-gray mb-6">${project.description}</p>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold text-deep-blue mb-3">核心功能</h3>
+                        <ul class="list-disc list-inside text-neutral-gray space-y-2">
+                            ${project.features.map(feature => `<li>${feature}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold text-deep-blue mb-3">技术栈</h3>
+                        <div class="flex flex-wrap gap-2">
+                            ${project.technologies.map(tech => `
+                                <span class="tech-tag">${tech}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold text-deep-blue mb-3">项目成果</h3>
+                        <p class="text-neutral-gray">${project.outcomes}</p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold text-deep-blue mb-3">技术挑战</h3>
+                        <p class="text-neutral-gray">${project.challenges}</p>
+                    </div>
+                    
+                    <div class="flex gap-4">
+                        <button class="bg-vibrant-orange hover:bg-orange-600 text-white px-6 py-3 rounded-lg font-semibold">
+                            查看演示
+                        </button>
+                        <button class="bg-deep-blue hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold">
+                            查看代码
+                        </button>
+                    </div>
+                `;
+                
+                modal.style.display = 'block';
+                anime({
+                    targets: modal,
+                    opacity: [0, 1],
+                    duration: 300
+                });
+            }
+        }
+        
+        function closeProjectModal() {
+            const modal = document.getElementById('project-modal');
+            anime({
+                targets: modal,
+                opacity: 0,
+                duration: 300,
+                complete: () => {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('project-modal');
+            if (event.target === modal) {
+                closeProjectModal();
+            }
+        }
+        
+        function setupScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-in');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.animate-on-scroll').forEach(el => {
+                observer.observe(el);
+            });
+        }
+    </script>
+</body>
+</html>

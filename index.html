@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据可视化专家 | 专业作品集</title>
+    <meta name="description" content="专业数据可视化开发者，擅长Python、ECharts、数据分析和前端开发。展示土壤调查、房价分析、充电桩监控等核心项目作品。">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-blue': '#1e3a8a',
+                        'vibrant-orange': '#f97316',
+                        'neutral-gray': '#64748b',
+                        'light-bg': '#f8fafc'
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Styles */
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(249, 115, 22, 0.8)), url('resources/hero-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .project-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .project-card:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(30, 58, 138, 0.2);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #f97316;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .shape:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .shape:nth-child(2) { top: 60%; right: 10%; animation-delay: 2s; }
+        .shape:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 4s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        .typewriter-cursor {
+            color: #f97316;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        #p5-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .card-hover-effect {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover-effect:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .tech-tag {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(249, 115, 22, 0.1));
+            border: 1px solid rgba(30, 58, 138, 0.2);
+            color: #1e3a8a;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .tech-tag:hover {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .stats-counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-light-bg text-gray-800 font-body">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="text-2xl font-display font-bold gradient-text">
+                        DataViz
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#home" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">首页</a>
+                        <a href="projects.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">项目</a>
+                        <a href="about.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">关于</a>
+                        <a href="contact.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">联系</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button class="text-deep-blue hover:text-vibrant-orange">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg min-h-screen flex items-center justify-center relative overflow-hidden">
+        <div id="p5-container" class="absolute inset-0"></div>
+        <div class="floating-shapes">
+            <div class="shape w-16 h-16 border-2 border-vibrant-orange rounded-full"></div>
+            <div class="shape w-12 h-12 bg-deep-blue rounded-lg"></div>
+            <div class="shape w-20 h-20 border-2 border-deep-blue rounded-full"></div>
+        </div>
+        
+        <div class="hero-content max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="animate-on-scroll">
+                <h1 class="text-5xl md:text-7xl font-display font-bold text-white mb-6 leading-tight">
+                    <span id="typewriter-text"></span>
+                </h1>
+                <p class="text-xl md:text-2xl text-white/90 mb-8 max-w-3xl mx-auto leading-relaxed">
+                    专业数据可视化开发者，擅长将复杂数据转化为直观洞察。精通Python、ECharts、数据分析和前端开发，致力于通过数据讲述 compelling stories。
+                </p>
+                <div class="flex flex-wrap justify-center gap-3 mb-8">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">ECharts</span>
+                    <span class="tech-tag">数据可视化</span>
+                    <span class="tech-tag">前端开发</span>
+                    <span class="tech-tag">数据分析</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="projects.html" class="bg-vibrant-orange hover:bg-orange-600 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-300 transform hover:scale-105 hover:shadow-lg">
+                        查看我的项目
+                    </a>
+                    <a href="about.html" class="bg-white/20 hover:bg-white/30 text-white border-2 border-white/30 px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-300 backdrop-blur-sm">
+                        了解更多
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 animate-on-scroll">
+                <h2 class="text-4xl md:text-5xl font-display font-bold gradient-text mb-6">
+                    数据驱动的专业成果
+                </h2>
+                <p class="text-xl text-neutral-gray max-w-3xl mx-auto">
+                    通过数据可视化技术，将复杂信息转化为有价值的商业洞察
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center animate-on-scroll card-hover-effect bg-light-bg p-6 rounded-xl">
+                    <div class="text-4xl font-bold stats-counter gradient-text mb-2" data-target="15">0+</div>
+                    <h3 class="font-semibold text-deep-blue mb-1">完成项目</h3>
+                    <p class="text-sm text-neutral-gray">覆盖多个行业领域</p>
+                </div>
+                <div class="text-center animate-on-scroll card-hover-effect bg-light-bg p-6 rounded-xl">
+                    <div class="text-4xl font-bold stats-counter gradient-text mb-2" data-target="8">0+</div>
+                    <h3 class="font-semibold text-deep-blue mb-1">技术栈</h3>
+                    <p class="text-sm text-neutral-gray">全栈数据可视化</p>
+                </div>
+                <div class="text-center animate-on-scroll card-hover-effect bg-light-bg p-6 rounded-xl">
+                    <div class="text-4xl font-bold stats-counter gradient-text mb-2" data-target="95">0%</div>
+                    <h3 class="font-semibold text-deep-blue mb-1">客户满意度</h3>
+                    <p class="text-sm text-neutral-gray">项目交付质量</p>
+                </div>
+                <div class="text-center animate-on-scroll card-hover-effect bg-light-bg p-6 rounded-xl">
+                    <div class="text-4xl font-bold stats-counter gradient-text mb-2" data-target="3">0+</div>
+                    <h3 class="font-semibold text-deep-blue mb-1">年经验</h3>
+                    <p class="text-sm text-neutral-gray">数据可视化专业</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Projects Section -->
+    <section class="py-20 bg-gradient-to-br from-deep-blue/5 to-vibrant-orange/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 animate-on-scroll">
+                <h2 class="text-4xl md:text-5xl font-display font-bold gradient-text mb-6">
+                    核心项目展示
+                </h2>
+                <p class="text-xl text-neutral-gray max-w-3xl mx-auto">
+                    精选代表作，展示在数据可视化领域的专业能力和创新思维
+                </p>
+            </div>
+            
+            <div class="splide" id="project-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="project-card bg-white rounded-xl p-6 shadow-lg">
+                                <div class="aspect-video bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                    <img src="resources/project-soil.jpg" alt="土壤调查数据可视化" class="w-full h-full object-cover">
+                                </div>
+                                <h3 class="text-xl font-display font-semibold text-deep-blue mb-2">
+                                    土壤调查数据可视化平台
+                                </h3>
+                                <p class="text-neutral-gray mb-4">
+                                    基于地理信息系统的大数据可视化平台，整合多源土壤数据，提供交互式地图展示和多维度分析功能。
+                                </p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-deep-blue/20 text-deep-blue px-3 py-1 rounded-full text-sm font-medium">Python</span>
+                                    <span class="bg-deep-blue/20 text-deep-blue px-3 py-1 rounded-full text-sm font-medium">Leaflet</span>
+                                    <span class="bg-deep-blue/20 text-deep-blue px-3 py-1 rounded-full text-sm font-medium">ECharts</span>
+                                    <span class="bg-deep-blue/20 text-deep-blue px-3 py-1 rounded-full text-sm font-medium">PostgreSQL</span>
+                                </div>
+                                <a href="projects.html" class="text-vibrant-orange hover:text-orange-600 font-semibold">
+                                    查看详情 →
+                                </a>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="project-card bg-white rounded-xl p-6 shadow-lg">
+                                <div class="aspect-video bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                    <img src="resources/project-house.jpg" alt="房价数据分析面板" class="w-full h-full object-cover">
+                                </div>
+                                <h3 class="text-xl font-display font-semibold text-deep-blue mb-2">
+                                    房价数据分析面板
+                                </h3>
+                                <p class="text-neutral-gray mb-4">
+                                    多维度房价数据分析系统，集成实时数据更新、趋势预测、区域对比等核心功能，为决策提供数据支持。
+                                </p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-vibrant-orange/20 text-vibrant-orange px-3 py-1 rounded-full text-sm font-medium">Vue3</span>
+                                    <span class="bg-vibrant-orange/20 text-vibrant-orange px-3 py-1 rounded-full text-sm font-medium">ECharts</span>
+                                    <span class="bg-vibrant-orange/20 text-vibrant-orange px-3 py-1 rounded-full text-sm font-medium">Python</span>
+                                    <span class="bg-vibrant-orange/20 text-vibrant-orange px-3 py-1 rounded-full text-sm font-medium">Pandas</span>
+                                </div>
+                                <a href="projects.html" class="text-vibrant-orange hover:text-orange-600 font-semibold">
+                                    查看详情 →
+                                </a>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="project-card bg-white rounded-xl p-6 shadow-lg">
+                                <div class="aspect-video bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                    <img src="resources/project-charger.jpg" alt="共享充电桩数据展示" class="w-full h-full object-cover">
+                                </div>
+                                <h3 class="text-xl font-display font-semibold text-deep-blue mb-2">
+                                    共享充电桩数据监控系统
+                                </h3>
+                                <p class="text-neutral-gray mb-4">
+                                    实时监控充电桩使用状态，分析充电行为模式，预测设备维护需求，优化资源配置和用户体验。
+                                </p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-deep-blue/20 text-deep-blue px-3 py-1 rounded-full text-sm font-medium">React</span>
+                                    <span class="bg-deep-blue/20 text-deep-blue px-3 py-1 rounded-full text-sm font-medium">WebSocket</span>
+                                    <span class="bg-deep-blue/20 text-deep-blue px-3 py-1 rounded-full text-sm font-medium">Node.js</span>
+                                    <span class="bg-deep-blue/20 text-deep-blue px-3 py-1 rounded-full text-sm font-medium">MongoDB</span>
+                                </div>
+                                <a href="projects.html" class="text-vibrant-orange hover:text-orange-600 font-semibold">
+                                    查看详情 →
+                                </a>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="project-card bg-white rounded-xl p-6 shadow-lg">
+                                <div class="aspect-video bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                    <img src="resources/project-dde.jpg" alt="DDE数据面板" class="w-full h-full object-cover">
+                                </div>
+                                <h3 class="text-xl font-display font-semibold text-deep-blue mb-2">
+                                    DDE企业数据面板
+                                </h3>
+                                <p class="text-neutral-gray mb-4">
+                                    企业级数据可视化解决方案，集成多源数据，提供实时业务监控、绩效分析和决策支持功能。
+                                </p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-vibrant-orange/20 text-vibrant-orange px-3 py-1 rounded-full text-sm font-medium">Vue3</span>
+                                    <span class="bg-vibrant-orange/20 text-vibrant-orange px-3 py-1 rounded-full text-sm font-medium">TypeScript</span>
+                                    <span class="bg-vibrant-orange/20 text-vibrant-orange px-3 py-1 rounded-full text-sm font-medium">ECharts</span>
+                                    <span class="bg-vibrant-orange/20 text-vibrant-orange px-3 py-1 rounded-full text-sm font-medium">SQL</span>
+                                </div>
+                                <a href="projects.html" class="text-vibrant-orange hover:text-orange-600 font-semibold">
+                                    查看详情 →
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 animate-on-scroll">
+                <h2 class="text-4xl md:text-5xl font-display font-bold gradient-text mb-6">
+                    技术栈概览
+                </h2>
+                <p class="text-xl text-neutral-gray max-w-3xl mx-auto">
+                    掌握全栈数据可视化技术，从数据处理到前端展示的全流程开发能力
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div class="text-center animate-on-scroll card-hover-effect bg-light-bg p-6 rounded-xl">
+                    <div class="text-4xl mb-4">🐍</div>
+                    <h3 class="font-semibold text-deep-blue mb-2">Python</h3>
+                    <p class="text-sm text-neutral-gray">数据处理与分析</p>
+                </div>
+                <div class="text-center animate-on-scroll card-hover-effect bg-light-bg p-6 rounded-xl">
+                    <div class="text-4xl mb-4">📊</div>
+                    <h3 class="font-semibold text-deep-blue mb-2">ECharts</h3>
+                    <p class="text-sm text-neutral-gray">交互式图表</p>
+                </div>
+                <div class="text-center animate-on-scroll card-hover-effect bg-light-bg p-6 rounded-xl">
+                    <div class="text-4xl mb-4">🗺️</div>
+                    <h3 class="font-semibold text-deep-blue mb-2">Leaflet</h3>
+                    <p class="text-sm text-neutral-gray">地图可视化</p>
+                </div>
+                <div class="text-center animate-on-scroll card-hover-effect bg-light-bg p-6 rounded-xl">
+                    <div class="text-4xl mb-4">⚛️</div>
+                    <h3 class="font-semibold text-deep-blue mb-2">Vue3</h3>
+                    <p class="text-sm text-neutral-gray">前端框架</p>
+                </div>
+                <div class="text-center animate-on-scroll card-hover-effect bg-light-bg p-6 rounded-xl">
+                    <div class="text-4xl mb-4">🔄</div>
+                    <h3 class="font-semibold text-deep-blue mb-2">Pandas</h3>
+                    <p class="text-sm text-neutral-gray">数据分析库</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 bg-gradient-to-br from-deep-blue/10 to-vibrant-orange/10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="animate-on-scroll">
+                <h2 class="text-4xl md:text-5xl font-display font-bold gradient-text mb-6">
+                    让数据说话，让洞察发光
+                </h2>
+                <p class="text-xl text-neutral-gray mb-8 max-w-2xl mx-auto">
+                    如果您有数据可视化需求，或者想要合作开发项目，欢迎随时联系我。让我们一起将复杂数据转化为有价值的商业洞察。
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="contact.html" class="bg-vibrant-orange hover:bg-orange-600 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-300 transform hover:scale-105">
+                        开始合作
+                    </a>
+                    <a href="mailto:your.email@example.com" class="text-deep-blue hover:text-vibrant-orange font-semibold text-lg flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                        </svg>
+                        发送邮件
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-deep-blue text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-white/80">
+                    © 2025 数据可视化专家作品集. 用数据创造美好未来.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- P5.js Background Animation -->
+    <script>
+        let dataPoints = [];
+        let connections = [];
+        
+        function setup() {
+            canvas = createCanvas(windowWidth, windowHeight);
+            canvas.parent('p5-container');
+            canvas.position(0, 0);
+            canvas.style('z-index', '1');
+            
+            // Create data points
+            for (let i = 0; i < 80; i++) {
+                dataPoints.push({
+                    x: random(width),
+                    y: random(height),
+                    size: random(2, 8),
+                    speedX: random(-0.3, 0.3),
+                    speedY: random(-0.3, 0.3),
+                    opacity: random(0.1, 0.4),
+                    color: random(['#1e3a8a', '#f97316', '#64748b'])
+                });
+            }
+        }
+        
+        function draw() {
+            clear();
+            
+            // Draw connections between nearby points
+            stroke(249, 115, 22, 30);
+            strokeWeight(1);
+            
+            for (let i = 0; i < dataPoints.length; i++) {
+                for (let j = i + 1; j < dataPoints.length; j++) {
+                    let d = dist(dataPoints[i].x, dataPoints[i].y, dataPoints[j].x, dataPoints[j].y);
+                    if (d < 120) {
+                        line(dataPoints[i].x, dataPoints[i].y, dataPoints[j].x, dataPoints[j].y);
+                    }
+                }
+            }
+            
+            // Draw and update data points
+            noStroke();
+            for (let point of dataPoints) {
+                fill(point.color + Math.floor(point.opacity * 255).toString(16));
+                ellipse(point.x, point.y, point.size);
+                
+                point.x += point.speedX;
+                point.y += point.speedY;
+                
+                // Wrap around edges
+                if (point.x < 0) point.x = width;
+                if (point.x > width) point.x = 0;
+                if (point.y < 0) point.y = height;
+                if (point.y > height) point.y = 0;
+            }
+            
+            // Draw data flow lines
+            stroke(30, 58, 138, 50);
+            strokeWeight(2);
+            for (let i = 0; i < 5; i++) {
+                let x1 = random(width);
+                let y1 = random(height);
+                let x2 = x1 + random(-100, 100);
+                let y2 = y1 + random(-100, 100);
+                line(x1, y1, x2, y2);
+            }
+        }
+        
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+        }
+    </script>
+
+    <!-- Main JavaScript -->
+    <script>
+        // Initialize Typed.js for typewriter effect
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof Typed !== 'undefined') {
+                new Typed('#typewriter-text', {
+                    strings: [
+                        '数据可视化专家',
+                        'Python开发者',
+                        '前端工程师',
+                        '数据分析师'
+                    ],
+                    typeSpeed: 80,
+                    backSpeed: 50,
+                    backDelay: 2000,
+                    loop: true,
+                    showCursor: true,
+                    cursorChar: '|'
+                });
+            }
+            
+            // Initialize Splide carousel
+            if (typeof Splide !== 'undefined') {
+                new Splide('#project-carousel', {
+                    type: 'loop',
+                    perPage: 3,
+                    perMove: 1,
+                    gap: '2rem',
+                    autoplay: true,
+                    interval: 4000,
+                    pauseOnHover: true,
+                    breakpoints: {
+                        1024: { perPage: 2 },
+                        640: { perPage: 1 }
+                    }
+                }).mount();
+            }
+            
+            // Animate counters
+            const counters = document.querySelectorAll('.stats-counter');
+            const counterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter(entry.target);
+                        counterObserver.unobserve(entry.target);
+                    }
+                });
+            });
+            
+            counters.forEach(counter => {
+                counterObserver.observe(counter);
+            });
+            
+            // Scroll animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-in');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.animate-on-scroll').forEach(el => {
+                observer.observe(el);
+            });
+        });
+        
+        function animateCounter(element) {
+            const target = parseInt(element.getAttribute('data-target'));
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+            
+            const updateCounter = () => {
+                current += increment;
+                if (current < target) {
+                    element.textContent = Math.floor(current) + (element.textContent.includes('%') ? '%' : element.textContent.includes('+') ? '+' : '');
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    element.textContent = target + (element.textContent.includes('%') ? '%' : element.textContent.includes('+') ? '+' : '');
+                }
+            };
+            
+            updateCounter();
+        }
+    </script>
+</body>
+</html>

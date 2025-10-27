@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我 | 数据可视化专家</title>
+    <meta name="description" content="联系我讨论数据可视化项目合作，获取专业咨询服务，或交流技术经验。多种联系方式，快速响应。">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-blue': '#1e3a8a',
+                        'vibrant-orange': '#f97316',
+                        'neutral-gray': '#64748b',
+                        'light-bg': '#f8fafc'
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #f97316;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .form-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            background: white;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+        
+        .form-input.error {
+            border-color: #ef4444;
+        }
+        
+        .form-input.valid {
+            border-color: #10b981;
+        }
+        
+        .form-label {
+            position: absolute;
+            left: 1rem;
+            top: 1rem;
+            color: #64748b;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            background: white;
+            padding: 0 0.25rem;
+        }
+        
+        .form-input:focus + .form-label,
+        .form-input:not(:placeholder-shown) + .form-label {
+            top: -0.5rem;
+            left: 0.75rem;
+            font-size: 0.875rem;
+            color: #f97316;
+        }
+        
+        .field-error {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            min-height: 1.25rem;
+        }
+        
+        .form-success {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.75rem;
+            opacity: 0;
+        }
+        
+        .success-content {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .contact-card {
+            transition: all 0.3s ease;
+        }
+        
+        .contact-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(30, 58, 138, 0.1);
+        }
+        
+        .availability-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .availability-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .social-link {
+            transition: all 0.3s ease;
+        }
+        
+        .social-link:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(30, 58, 138, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-light-bg text-gray-800 font-body">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-display font-bold gradient-text">
+                        DataViz
+                    </a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">首页</a>
+                        <a href="projects.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">项目</a>
+                        <a href="about.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">关于</a>
+                        <a href="contact.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium active">联系</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-16 bg-gradient-to-br from-deep-blue/5 to-vibrant-orange/5">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="animate-on-scroll">
+                <h1 class="text-4xl md:text-6xl font-display font-bold gradient-text mb-6">
+                    让我们一起合作
+                </h1>
+                <p class="text-xl text-neutral-gray mb-8 max-w-3xl mx-auto leading-relaxed">
+                    有数据可视化项目需求？想要交流技术经验？或者只是想聊聊数据的故事？我都很乐意与您交流。让我们把复杂的数据变成有价值的洞察。
+                </p>
+                <div class="availability-indicator mx-auto mb-8">
+                    <div class="availability-dot"></div>
+                    可承接新项目
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Contact Form -->
+                <div class="animate-on-scroll">
+                    <h2 class="text-3xl font-display font-bold gradient-text mb-6">
+                        发送消息
+                    </h2>
+                    <p class="text-neutral-gray mb-8">
+                        填写表单，我会在24小时内回复您。告诉我您的项目需求，让我们一起探讨解决方案。
+                    </p>
+                    
+                    <form id="contact-form" class="relative">
+                        <div class="form-group">
+                            <input type="text" id="name" name="name" class="form-input" placeholder=" " required>
+                            <label for="name" class="form-label">姓名</label>
+                            <div class="field-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <input type="email" id="email" name="email" class="form-input" placeholder=" " required>
+                            <label for="email" class="form-label">邮箱</label>
+                            <div class="field-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <select id="inquiry-type" name="inquiry-type" class="form-input" required>
+                                <option value="">选择咨询类型</option>
+                                <option value="project-collaboration">项目合作</option>
+                                <option value="technical-consultation">技术咨询</option>
+                                <option value="job-opportunity">工作机会</option>
+                                <option value="academic-exchange">学术交流</option>
+                                <option value="other">其他</option>
+                            </select>
+                            <label for="inquiry-type" class="form-label">咨询类型</label>
+                            <div class="field-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <input type="text" id="subject" name="subject" class="form-input" placeholder=" " required>
+                            <label for="subject" class="form-label">主题</label>
+                            <div class="field-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <textarea id="message" name="message" rows="6" class="form-input" placeholder=" " required></textarea>
+                            <label for="message" class="form-label">详细描述</label>
+                            <div class="field-error"></div>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-vibrant-orange hover:bg-orange-600 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-300 transform hover:scale-105">
+                            发送消息
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Contact Information -->
+                <div class="animate-on-scroll">
+                    <h2 class="text-3xl font-display font-bold gradient-text mb-6">
+                        联系方式
+                    </h2>
+                    <p class="text-neutral-gray mb-8">
+                        您也可以通过以下方式直接联系我。我通常在24小时内回复所有咨询。
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="contact-card bg-light-bg rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-deep-blue mb-2">📧 邮箱联系</h3>
+                            <p class="text-neutral-gray mb-2">专业咨询和项目合作</p>
+                            <a href="mailto:your.email@example.com" class="text-vibrant-orange hover:text-orange-600 font-semibold">
+                                your.email@example.com
+                            </a>
+                        </div>
+                        
+                        <div class="contact-card bg-light-bg rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-deep-blue mb-2">💼 专业网络</h3>
+                            <p class="text-neutral-gray mb-2">LinkedIn专业档案</p>
+                            <a href="https://linkedin.com/in/yourprofile" target="_blank" rel="noopener noreferrer" class="text-vibrant-orange hover:text-orange-600 font-semibold">
+                                linkedin.com/in/yourprofile
+                            </a>
+                        </div>
+                        
+                        <div class="contact-card bg-light-bg rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-deep-blue mb-2">🐙 开源项目</h3>
+                            <p class="text-neutral-gray mb-2">GitHub代码仓库</p>
+                            <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer" class="text-vibrant-orange hover:text-orange-600 font-semibold">
+                                github.com/yourusername
+                            </a>
+                        </div>
+                        
+                        <div class="contact-card bg-light-bg rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-deep-blue mb-2">📱 即时通讯</h3>
+                            <p class="text-neutral-gray mb-2">微信 / QQ</p>
+                            <span class="text-vibrant-orange font-semibold">
+                                请通过邮箱获取联系方式
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Social Media Links -->
+                    <div class="mt-8">
+                        <h3 class="text-lg font-semibold text-deep-blue mb-4">社交媒体</h3>
+                        <div class="flex space-x-4">
+                            <a href="#" class="social-link bg-deep-blue text-white p-3 rounded-lg">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                                </svg>
+                            </a>
+                            <a href="#" class="social-link bg-vibrant-orange text-white p-3 rounded-lg">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24.009 12.017 24.009c6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641.001.012.001z"/>
+                                </svg>
+                            </a>
+                            <a href="#" class="social-link bg-gray-800 text-white p-3 rounded-lg">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-16 bg-gradient-to-br from-deep-blue/5 to-vibrant-orange/5">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="animate-on-scroll text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-display font-bold gradient-text mb-6">
+                    常见问题
+                </h2>
+                <p class="text-lg text-neutral-gray">
+                    以下是一些常见问题的回答，希望能帮助您更好地了解我的服务
+                </p>
+            </div>
+            
+            <div class="space-y-6">
+                <div class="animate-on-scroll bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-semibold text-deep-blue mb-3">
+                        您能提供哪些类型的数据可视化服务？
+                    </h3>
+                    <p class="text-neutral-gray leading-relaxed">
+                        我提供全方位的数据可视化服务，包括交互式仪表板、地理信息系统、实时数据监控、商业智能报告等。无论是Web应用还是移动应用，我都能为您提供专业的解决方案。
+                    </p>
+                </div>
+                
+                <div class="animate-on-scroll bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-semibold text-deep-blue mb-3">
+                        项目开发周期通常需要多长时间？
+                    </h3>
+                    <p class="text-neutral-gray leading-relaxed">
+                        项目周期取决于具体需求和复杂度。简单的数据面板通常需要1-2周，复杂的系统可能需要1-3个月。我会在初步沟通后提供详细的时间估算和项目计划。
+                    </p>
+                </div>
+                
+                <div class="animate-on-scroll bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-semibold text-deep-blue mb-3">
+                        您使用哪些技术和工具？
+                    </h3>
+                    <p class="text-neutral-gray leading-relaxed">
+                        我主要使用Python进行数据处理，ECharts、D3.js进行可视化，Vue.js或React构建前端界面。数据库方面支持MySQL、PostgreSQL、MongoDB等。根据项目需求选择最适合的技术栈。
+                    </p>
+                </div>
+                
+                <div class="animate-on-scroll bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-semibold text-deep-blue mb-3">
+                        如何保证数据的安全性和隐私？
+                    </h3>
+                    <p class="text-neutral-gray leading-relaxed">
+                        我非常重视数据安全和隐私保护。在项目中会采用加密传输、访问控制、数据脱敏等多种安全措施。可以签署保密协议，确保您的数据安全。
+                    </p>
+                </div>
+                
+                <div class="animate-on-scroll bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-semibold text-deep-blue mb-3">
+                        项目完成后是否提供技术支持？
+                    </h3>
+                    <p class="text-neutral-gray leading-relaxed">
+                        是的，我提供一定期限的免费技术支持，包括bug修复、小功能调整等。超出期限后也可以提供付费的维护服务，确保您的系统稳定运行。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-deep-blue text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-white/80">
+                    © 2025 数据可视化专家作品集. 用数据创造美好未来.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Setup contact form
+            setupContactForm();
+            
+            // Setup scroll animations
+            setupScrollAnimations();
+        });
+        
+        function setupContactForm() {
+            const form = document.getElementById('contact-form');
+            if (form) {
+                form.addEventListener('submit', handleFormSubmission);
+                
+                // Real-time validation
+                const inputs = form.querySelectorAll('input, textarea, select');
+                inputs.forEach(input => {
+                    input.addEventListener('blur', () => validateField(input));
+                    input.addEventListener('input', () => clearFieldError(input));
+                });
+            }
+        }
+        
+        function handleFormSubmission(e) {
+            e.preventDefault();
+            const form = e.target;
+            const inputs = form.querySelectorAll('input, textarea, select');
+            let isFormValid = true;
+            
+            inputs.forEach(input => {
+                if (!validateField(input)) {
+                    isFormValid = false;
+                }
+            });
+            
+            if (isFormValid) {
+                showFormSuccess(form);
+            }
+        }
+        
+        function validateField(field) {
+            const value = field.value.trim();
+            let isValid = true;
+            let errorMessage = '';
+            
+            if (field.hasAttribute('required') && !value) {
+                isValid = false;
+                errorMessage = '此字段为必填项';
+            } else if (field.type === 'email' && value && !isValidEmail(value)) {
+                isValid = false;
+                errorMessage = '请输入有效的邮箱地址';
+            }
+            
+            showFieldValidation(field, isValid, errorMessage);
+            return isValid;
+        }
+        
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+        
+        function showFieldValidation(field, isValid, message) {
+            const errorElement = field.parentNode.querySelector('.field-error');
+            
+            if (isValid) {
+                field.classList.remove('error');
+                field.classList.add('valid');
+                if (errorElement) errorElement.textContent = '';
+            } else {
+                field.classList.remove('valid');
+                field.classList.add('error');
+                if (errorElement) errorElement.textContent = message;
+            }
+        }
+        
+        function clearFieldError(field) {
+            field.classList.remove('error');
+            const errorElement = field.parentNode.querySelector('.field-error');
+            if (errorElement) errorElement.textContent = '';
+        }
+        
+        function showFormSuccess(form) {
+            const successMessage = document.createElement('div');
+            successMessage.className = 'form-success';
+            successMessage.innerHTML = `
+                <div class="success-content">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h3 class="text-2xl font-display font-bold gradient-text mb-2">消息发送成功！</h3>
+                    <p class="text-neutral-gray mb-4">感谢您的咨询，我会在24小时内回复您。</p>
+                    <button onclick="closeSuccessMessage()" class="bg-vibrant-orange hover:bg-orange-600 text-white px-6 py-3 rounded-lg font-semibold">
+                        关闭
+                    </button>
+                </div>
+            `;
+            
+            form.appendChild(successMessage);
+            form.reset();
+            
+            // Animate success message
+            anime({
+                targets: successMessage,
+                opacity: [0, 1],
+                scale: [0.8, 1],
+                duration: 500,
+                easing: 'easeOutCubic'
+            });
+        }
+        
+        function closeSuccessMessage() {
+            const successMessage = document.querySelector('.form-success');
+            if (successMessage) {
+                anime({
+                    targets: successMessage,
+                    opacity: 0,
+                    scale: 0.8,
+                    duration: 300,
+                    complete: () => successMessage.remove()
+                });
+            }
+        }
+        
+        function setupScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-in');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.animate-on-scroll').forEach(el => {
+                observer.observe(el);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我 | 数据可视化专家</title>
+    <meta name="description" content="了解我的专业背景、技术技能和项目经验。专注于数据可视化、Python开发和前端技术。">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-blue': '#1e3a8a',
+                        'vibrant-orange': '#f97316',
+                        'neutral-gray': '#64748b',
+                        'light-bg': '#f8fafc'
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #f97316;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            background: #f97316;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #f97316;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 1.5rem;
+            width: 2px;
+            height: calc(100% - 1rem);
+            background: linear-gradient(to bottom, #f97316, transparent);
+        }
+        
+        .timeline-item:last-child::after {
+            display: none;
+        }
+        
+        .skill-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .skill-progress {
+            height: 100%;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            border-radius: 4px;
+            transition: width 1s ease-out;
+            width: 0;
+        }
+        
+        .profile-image {
+            border-radius: 50%;
+            border: 4px solid #f97316;
+            box-shadow: 0 20px 40px rgba(30, 58, 138, 0.2);
+        }
+        
+        #skills-radar {
+            height: 400px;
+        }
+        
+        .tech-tag {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(249, 115, 22, 0.1));
+            border: 1px solid rgba(30, 58, 138, 0.2);
+            color: #1e3a8a;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .tech-tag:hover {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-light-bg text-gray-800 font-body">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-display font-bold gradient-text">
+                        DataViz
+                    </a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">首页</a>
+                        <a href="projects.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">项目</a>
+                        <a href="about.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium active">关于</a>
+                        <a href="contact.html" class="nav-link text-deep-blue hover:text-vibrant-orange font-medium">联系</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-16 bg-gradient-to-br from-deep-blue/5 to-vibrant-orange/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="animate-on-scroll">
+                    <h1 class="text-4xl md:text-6xl font-display font-bold gradient-text mb-6">
+                        关于我
+                    </h1>
+                    <p class="text-xl text-neutral-gray mb-8 leading-relaxed">
+                        我是一名充满热情的数据可视化专家，致力于将复杂的数据转化为直观的视觉表达。通过结合技术专长和设计思维，我帮助客户从数据中发现价值，做出明智的决策。
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="contact.html" class="bg-vibrant-orange hover:bg-orange-600 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300">
+                            联系我
+                        </a>
+                        <a href="#skills" class="bg-white hover:bg-gray-50 text-deep-blue border-2 border-deep-blue px-6 py-3 rounded-lg font-semibold transition-all duration-300">
+                            查看技能
+                        </a>
+                    </div>
+                </div>
+                <div class="animate-on-scroll text-center">
+                    <img src="resources/profile.jpg" alt="专业头像" class="profile-image w-80 h-80 mx-auto object-cover">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Professional Summary -->
+    <section class="py-16 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="animate-on-scroll text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-display font-bold gradient-text mb-6">
+                    专业背景
+                </h2>
+                <p class="text-lg text-neutral-gray leading-relaxed">
+                    拥有3年数据可视化开发经验，专注于将复杂的数据转化为清晰、美观、易懂的视觉表达。我的作品涵盖地理信息系统、商业智能面板、实时监控系统等多个领域，始终坚持以用户为中心的设计理念。
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="animate-on-scroll text-center p-6 bg-light-bg rounded-xl">
+                    <div class="text-4xl font-bold gradient-text mb-2">3+</div>
+                    <h3 class="font-semibold text-deep-blue mb-2">年专业经验</h3>
+                    <p class="text-sm text-neutral-gray">数据可视化开发</p>
+                </div>
+                <div class="animate-on-scroll text-center p-6 bg-light-bg rounded-xl">
+                    <div class="text-4xl font-bold gradient-text mb-2">15+</div>
+                    <h3 class="font-semibold text-deep-blue mb-2">完成项目</h3>
+                    <p class="text-sm text-neutral-gray">覆盖多个行业领域</p>
+                </div>
+                <div class="animate-on-scroll text-center p-6 bg-light-bg rounded-xl">
+                    <div class="text-4xl font-bold gradient-text mb-2">8+</div>
+                    <h3 class="font-semibold text-deep-blue mb-2">掌握技术</h3>
+                    <p class="text-sm text-neutral-gray">全栈开发能力</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-16 bg-gradient-to-br from-deep-blue/5 to-vibrant-orange/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="animate-on-scroll text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-display font-bold gradient-text mb-6">
+                    技术技能
+                </h2>
+                <p class="text-lg text-neutral-gray max-w-3xl mx-auto">
+                    掌握全栈数据可视化技术栈，从数据处理到前端展示的全流程开发能力
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Skills Radar Chart -->
+                <div class="animate-on-scroll">
+                    <div id="skills-radar" class="bg-white rounded-xl shadow-lg p-6"></div>
+                </div>
+                
+                <!-- Skills Breakdown -->
+                <div class="animate-on-scroll space-y-6">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-semibold text-deep-blue">Python & 数据处理</span>
+                            <span class="text-sm font-mono text-neutral-gray">95%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="95"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-semibold text-deep-blue">ECharts & 可视化</span>
+                            <span class="text-sm font-mono text-neutral-gray">90%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="90"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-semibold text-deep-blue">前端开发 (Vue/React)</span>
+                            <span class="text-sm font-mono text-neutral-gray">85%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="85"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-semibold text-deep-blue">地理信息系统</span>
+                            <span class="text-sm font-mono text-neutral-gray">80%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="80"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-semibold text-deep-blue">数据库设计</span>
+                            <span class="text-sm font-mono text-neutral-gray">75%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="75"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-semibold text-deep-blue">机器学习应用</span>
+                            <span class="text-sm font-mono text-neutral-gray">70%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" data-width="70"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education & Experience -->
+    <section class="py-16 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="animate-on-scroll text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-display font-bold gradient-text mb-6">
+                    教育背景与经历
+                </h2>
+                <p class="text-lg text-neutral-gray">
+                    持续学习和实践，不断提升数据可视化专业能力
+                </p>
+            </div>
+            
+            <div class="space-y-8">
+                <div class="timeline-item animate-on-scroll">
+                    <div class="bg-light-bg rounded-xl p-6">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-4">
+                            <div>
+                                <h3 class="text-xl font-display font-semibold text-deep-blue mb-2">
+                                    数据科学与大数据技术专业
+                                </h3>
+                                <p class="text-vibrant-orange font-semibold">本科 • 2020 - 2024</p>
+                            </div>
+                            <span class="text-sm text-neutral-gray bg-white px-3 py-1 rounded-full mt-2 md:mt-0">在读</span>
+                        </div>
+                        <p class="text-neutral-gray leading-relaxed mb-4">
+                            系统学习数据科学理论和方法，掌握Python、R、SQL等数据分析工具，深入学习机器学习、数据挖掘、可视化技术等核心课程。
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="tech-tag">数据分析</span>
+                            <span class="tech-tag">机器学习</span>
+                            <span class="tech-tag">数据可视化</span>
+                            <span class="tech-tag">数据库</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-item animate-on-scroll">
+                    <div class="bg-light-bg rounded-xl p-6">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-4">
+                            <div>
+                                <h3 class="text-xl font-display font-semibold text-deep-blue mb-2">
+                                    数据可视化开发项目
+                                </h3>
+                                <p class="text-vibrant-orange font-semibold">个人项目 • 2022 - 至今</p>
+                            </div>
+                            <span class="text-sm text-neutral-gray bg-white px-3 py-1 rounded-full mt-2 md:mt-0">持续</span>
+                        </div>
+                        <p class="text-neutral-gray leading-relaxed mb-4">
+                            独立完成多个数据可视化项目，从需求分析到技术实现的全流程开发。通过实践项目不断提升技术能力和项目管理经验。
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="tech-tag">项目开发</span>
+                            <span class="tech-tag">技术实践</span>
+                            <span class="tech-tag">团队协作</span>
+                            <span class="tech-tag">问题解决</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-item animate-on-scroll">
+                    <div class="bg-light-bg rounded-xl p-6">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-4">
+                            <div>
+                                <h3 class="text-xl font-display font-semibold text-deep-blue mb-2">
+                                    在线课程与认证
+                                </h3>
+                                <p class="text-vibrant-orange font-semibold">持续学习 • 2021 - 至今</p>
+                            </div>
+                            <span class="text-sm text-neutral-gray bg-white px-3 py-1 rounded-full mt-2 md:mt-0">持续</span>
+                        </div>
+                        <p class="text-neutral-gray leading-relaxed mb-4">
+                            通过Coursera、Udemy等平台学习前沿技术，获得多个专业认证。关注行业最新发展，不断更新知识储备。
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="tech-tag">在线学习</span>
+                            <span class="tech-tag">专业认证</span>
+                            <span class="tech-tag">技术更新</span>
+                            <span class="tech-tag">终身学习</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Personal Philosophy -->
+    <section class="py-16 bg-gradient-to-br from-deep-blue/5 to-vibrant-orange/5">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="animate-on-scroll text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-display font-bold gradient-text mb-6">
+                    我的理念
+                </h2>
+                <p class="text-lg text-neutral-gray">
+                    对数据可视化工作的理解和追求
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="animate-on-scroll bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-display font-semibold text-deep-blue mb-4">
+                        🎯 数据驱动的决策
+                    </h3>
+                    <p class="text-neutral-gray leading-relaxed">
+                        我相信数据是现代社会最宝贵的资源之一。通过专业的可视化技术，我帮助客户从复杂的数据中发现规律，做出更明智的决策。
+                    </p>
+                </div>
+                
+                <div class="animate-on-scroll bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-display font-semibold text-deep-blue mb-4">
+                        🎨 用户体验至上
+                    </h3>
+                    <p class="text-neutral-gray leading-relaxed">
+                        优秀的数据可视化不仅要准确传达信息，更要提供良好的用户体验。我注重设计的直观性和交互的流畅性，让每个用户都能轻松理解数据。
+                    </p>
+                </div>
+                
+                <div class="animate-on-scroll bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-display font-semibold text-deep-blue mb-4">
+                        🚀 持续创新
+                    </h3>
+                    <p class="text-neutral-gray leading-relaxed">
+                        数据可视化领域在不断发展，我保持着对新技术的敏感度，积极探索AI、VR等前沿技术在数据可视化中的应用可能性。
+                    </p>
+                </div>
+                
+                <div class="animate-on-scroll bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-display font-semibold text-deep-blue mb-4">
+                        🤝 合作共赢
+                    </h3>
+                    <p class="text-neutral-gray leading-relaxed">
+                        我享受与客户和团队成员的合作过程，通过深入沟通理解需求，共同创造出超出预期的作品。团队的成功就是我的成功。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-16 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="animate-on-scroll">
+                <h2 class="text-3xl md:text-4xl font-display font-bold gradient-text mb-6">
+                    让我们一起创造数据的无限可能
+                </h2>
+                <p class="text-xl text-neutral-gray mb-8 max-w-2xl mx-auto">
+                    如果您对数据可视化感兴趣，或者有任何合作意向，欢迎与我联系。我很乐意分享我的经验，也期待与您一起探索数据的美丽世界。
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="contact.html" class="bg-vibrant-orange hover:bg-orange-600 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-300 transform hover:scale-105">
+                        开始合作
+                    </a>
+                    <a href="projects.html" class="bg-white hover:bg-gray-50 text-deep-blue border-2 border-deep-blue px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-300">
+                        查看作品
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-deep-blue text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-white/80">
+                    © 2025 数据可视化专家作品集. 用数据创造美好未来.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize skills radar chart
+            initializeSkillsRadar();
+            
+            // Animate skill bars
+            animateSkillBars();
+            
+            // Setup scroll animations
+            setupScrollAnimations();
+        });
+        
+        function initializeSkillsRadar() {
+            const radarContainer = document.getElementById('skills-radar');
+            if (radarContainer && typeof echarts !== 'undefined') {
+                const chart = echarts.init(radarContainer);
+                
+                const option = {
+                    title: {
+                        text: '技术能力分布',
+                        left: 'center',
+                        textStyle: {
+                            color: '#1e3a8a',
+                            fontSize: 20,
+                            fontWeight: 'bold'
+                        }
+                    },
+                    radar: {
+                        indicator: [
+                            { name: 'Python开发', max: 100 },
+                            { name: '数据可视化', max: 100 },
+                            { name: '前端开发', max: 100 },
+                            { name: '数据分析', max: 100 },
+                            { name: '地理信息', max: 100 },
+                            { name: '机器学习', max: 100 },
+                            { name: '数据库', max: 100 },
+                            { name: '项目管理', max: 100 }
+                        ],
+                        shape: 'polygon',
+                        splitNumber: 5,
+                        axisName: {
+                            color: '#64748b',
+                            fontSize: 12
+                        },
+                        splitLine: {
+                            lineStyle: {
+                                color: '#e2e8f0'
+                            }
+                        },
+                        splitArea: {
+                            show: true,
+                            areaStyle: {
+                                color: ['rgba(30, 58, 138, 0.05)', 'rgba(30, 58, 138, 0.1)']
+                            }
+                        }
+                    },
+                    series: [{
+                        name: '技能水平',
+                        type: 'radar',
+                        data: [{
+                            value: [95, 90, 85, 88, 80, 70, 75, 85],
+                            name: '当前水平',
+                            areaStyle: {
+                                color: 'rgba(249, 115, 22, 0.3)'
+                            },
+                            lineStyle: {
+                                color: '#f97316',
+                                width: 3
+                            },
+                            itemStyle: {
+                                color: '#f97316',
+                                borderColor: '#fff',
+                                borderWidth: 2
+                            }
+                        }]
+                    }]
+                };
+                
+                chart.setOption(option);
+                
+                // Make chart responsive
+                window.addEventListener('resize', () => {
+                    chart.resize();
+                });
+            }
+        }
+        
+        function animateSkillBars() {
+            const skillBars = document.querySelectorAll('.skill-progress');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const bar = entry.target;
+                        const width = bar.getAttribute('data-width');
+                        setTimeout(() => {
+                            bar.style.width = width + '%';
+                        }, 200);
+                        observer.unobserve(bar);
+                    }
+                });
+            });
+            
+            skillBars.forEach(bar => {
+                observer.observe(bar);
+            });
+        }
+        
+        function setupScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-in');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.animate-on-scroll').forEach(el => {
+                observer.observe(el);
+            });
+        }
+    </script>
+</body>
+</html>
